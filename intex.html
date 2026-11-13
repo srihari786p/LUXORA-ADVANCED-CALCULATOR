@@ -1,0 +1,611 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUXORA | Scientific Calculator</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+
+
+
+.extra-controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.extra-controls button,
+.clear-history {
+    padding: 11px 5px;
+    border-radius: 9px;
+    background: #29251c;
+    border: 1px solid #a98742;
+    color: #e9c779;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.clear-history {
+    width: 100%;
+    margin-bottom: 15px;
+}
+
+body.light {
+    background: #e8e4dc;
+    color: #171717;
+}
+
+body.light .calculator {
+    background: #ffffff;
+}
+
+body.light .screen {
+    background: #eeeae2;
+}
+
+body.light .key {
+    background: #dedbd3;
+    color: #171717;
+}
+
+body.light .science {
+    background: #eee1c2;
+    color: #684b16;
+}
+
+button:active {
+    transform: scale(0.94);
+}
+
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background:
+      radial-gradient(circle at top, #252019, #080808 65%);
+    font-family: 'Segoe UI', sans-serif;
+    color: white;
+}
+
+.calculator {
+    width: 100%;
+    max-width: 410px;
+    padding: 25px;
+    border: 1px solid #a98742;
+    border-radius: 25px;
+    background: linear-gradient(145deg, #1c1c1c, #090909);
+    box-shadow: 0 0 45px #c49a4330,
+                inset 0 0 20px #ffffff08;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.logo {
+    color: #e9c779;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 3px;
+}
+
+.subtitle {
+    color: #999;
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-top: 5px;
+}
+
+.status {
+    color: #e9c779;
+    font-size: 11px;
+}
+
+.screen {
+    background: #050505;
+    border: 1px solid #4c4029;
+    border-radius: 15px;
+    padding: 20px;
+    min-height: 125px;
+    margin-bottom: 20px;
+    text-align: right;
+    overflow: hidden;
+}
+
+#expression {
+    color: #999;
+    font-size: 16px;
+    min-height: 25px;
+    overflow-wrap: anywhere;
+}
+
+#display {
+    color: #f3d38d;
+    font-size: 34px;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+
+.controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    color: #d6b66d;
+    font-size: 12px;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    transition: .2s;
+    font-weight: 600;
+}
+
+.mode {
+    background: #29251c;
+    color: #e9c779;
+    border: 1px solid #786136;
+    border-radius: 20px;
+    padding: 8px 15px;
+}
+
+.keys {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.key {
+    height: 55px;
+    border-radius: 12px;
+    color: white;
+    background: #242424;
+    font-size: 17px;
+    box-shadow: 0 4px 8px #000;
+}
+
+.key:hover {
+    background: #393939;
+    transform: translateY(-2px);
+}
+
+.science {
+    background: #29251c;
+    color: #e9c779;
+    font-size: 14px;
+}
+
+.operator {
+    background: #493a20;
+    color: #f5d58b;
+}
+
+.clear {
+    background: #63302c;
+    color: white;
+}
+
+.equal {
+    background: linear-gradient(135deg, #d5ad58, #98702d);
+    color: #100e09;
+    font-size: 22px;
+}
+
+.equal:hover {
+    background: #f1d28d;
+}
+
+.footer {
+    text-align: center;
+    margin-top: 22px;
+    color: #777;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.history {
+    margin-top: 18px;
+    border-top: 1px solid #493a20;
+    padding-top: 12px;
+}
+
+.history h3 {
+    color: #e9c779;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+#historyList {
+    color: #aaa;
+    font-size: 12px;
+    max-height: 90px;
+    overflow-y: auto;
+}
+
+.history-item {
+    padding: 5px 0;
+    border-bottom: 1px solid #292929;
+}
+
+@media(max-width: 380px) {
+    .calculator { padding: 15px; }
+    .key { height: 48px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="calculator">
+
+    <div class="header">
+        <div>
+            <div class="logo">LUXORA</div>
+            <div class="subtitle">ADVANCED CALCULATOR</div>
+        </div>
+        <div class="status">● ONLINE</div>
+    </div>
+
+    <div class="screen">
+        <div id="expression">Ready to calculate</div>
+        <div id="display">0</div>
+    </div>
+
+    <div class="controls">
+        <span>SCIENTIFIC MODE</span>
+        <button class="mode" onclick="toggleMode()" id="mode">
+            DEG
+        </button>
+    </div>
+
+    <div class="keys">
+
+
+<div class="extra-controls">
+    <button onclick="memoryClear()">MC</button>
+    <button onclick="memoryRecall()">MR</button>
+    <button onclick="memoryAdd()">M+</button>
+    <button onclick="memorySubtract()">M-</button>
+    <button onclick="copyResult()">COPY</button>
+    <button onclick="toggleTheme()">☀ THEME</button>
+</div>
+
+<button class="clear-history" onclick="clearHistory()">
+    CLEAR HISTORY
+</button>
+
+
+        <button class="key science" onclick="scientific('sin')">sin</button>
+        <button class="key science" onclick="scientific('cos')">cos</button>
+        <button class="key science" onclick="scientific('tan')">tan</button>
+        <button class="key clear" onclick="clearAll()">AC</button>
+
+        <button class="key science" onclick="scientific('log')">log</button>
+        <button class="key science" onclick="scientific('ln')">ln</button>
+        <button class="key science" onclick="scientific('sqrt')">√</button>
+        <button class="key operator" onclick="deleteLast()">DEL</button>
+
+        <button class="key science" onclick="add('(')">(</button>
+        <button class="key science" onclick="add(')')">)</button>
+        <button class="key science" onclick="add('^')">xʸ</button>
+        <button class="key operator" onclick="add('/')">÷</button>
+
+        <button class="key" onclick="add('7')">7</button>
+        <button class="key" onclick="add('8')">8</button>
+        <button class="key" onclick="add('9')">9</button>
+        <button class="key operator" onclick="add('*')">×</button>
+
+        <button class="key" onclick="add('4')">4</button>
+        <button class="key" onclick="add('5')">5</button>
+        <button class="key" onclick="add('6')">6</button>
+        <button class="key operator" onclick="add('-')">−</button>
+
+        <button class="key" onclick="add('1')">1</button>
+        <button class="key" onclick="add('2')">2</button>
+        <button class="key" onclick="add('3')">3</button>
+        <button class="key operator" onclick="add('+')">+</button>
+
+        <button class="key science" onclick="add('pi')">π</button>
+        <button class="key" onclick="add('0')">0</button>
+        <button class="key" onclick="add('.')">.</button>
+        <button class="key equal" onclick="calculate()">=</button>
+
+        <button class="key science" onclick="add('%')">%</button>
+        <button class="key science" onclick="add('e')">e</button>
+        <button class="key science" onclick="add('!')">x!</button>
+        <button class="key science" onclick="add('Ans')">Ans</button>
+
+    </div>
+
+    <div class="history">
+        <h3>CALCULATION HISTORY</h3>
+        <div id="historyList">No calculations yet</div>
+    </div>
+
+    <div class="footer">
+        LUXORA © 2026 | PRECISION REDEFINED
+    </div>
+
+</div>
+
+<script>
+let expression = "";
+let degreeMode = true;
+let lastAnswer = 0;
+
+const display = document.getElementById("display");
+const expressionBox = document.getElementById("expression");
+
+function update() {
+    display.textContent = expression || "0";
+    expressionBox.textContent = "LUXORA • LIVE INPUT";
+}
+
+function add(value) {
+    if (expression === "Error") expression = "";
+    expression += value;
+    update();
+}
+
+function clearAll() {
+    expression = "";
+    expressionBox.textContent = "Ready to calculate";
+    update();
+}
+
+function deleteLast() {
+    expression = expression.slice(0, -1);
+    update();
+}
+
+function toggleMode() {
+    degreeMode = !degreeMode;
+    document.getElementById("mode").textContent =
+        degreeMode ? "DEG" : "RAD";
+}
+
+function scientific(fn) {
+    const functions = {
+        sin: "sin(",
+        cos: "cos(",
+        tan: "tan(",
+        log: "log(",
+        ln: "ln(",
+        sqrt: "sqrt("
+    };
+
+    if (expression === "Error") expression = "";
+    expression += functions[fn];
+    update();
+}
+
+// Safe mathematical expression parser
+function evaluate(input) {
+    const tokens = input.match(
+        /(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|Ans|pi|[A-Za-z]+|[()+\-*/%^!]/gi
+    );
+
+    if (!tokens || tokens.join("") !== input.replace(/\s/g, "")) {
+        throw Error("Invalid expression");
+    }
+
+    let pos = 0;
+
+    function peek() {
+        return tokens[pos];
+    }
+
+    function take() {
+        return tokens[pos++];
+    }
+
+    function primary() {
+        let t = take();
+        if (t === undefined) throw Error("Incomplete");
+
+        let value;
+
+        if (t === "(") {
+            value = addSub();
+            if (take() !== ")") throw Error("Missing )");
+        } else if (t === "+" || t === "-") {
+            value = unary(t);
+        } else if (/^\d/.test(t) || /^\.\d/.test(t)) {
+            value = Number(t);
+        } else if (/^pi$/i.test(t)) {
+            value = Math.PI;
+        } else if (/^e$/i.test(t)) {
+            value = Math.E;
+        } else if (/^Ans$/i.test(t)) {
+            value = lastAnswer;
+        } else if (/^[a-z]+$/i.test(t)) {
+            const name = t.toLowerCase();
+            if (!["sin","cos","tan","log","ln","sqrt","abs"].includes(name)) {
+                throw Error("Unknown function");
+            }
+            if (take() !== "(") throw Error("Missing (");
+            const x = addSub();
+            if (take() !== ")") throw Error("Missing )");
+
+            if (name === "sin")
+                value = Math.sin(degreeMode ? x*Math.PI/180 : x);
+            else if (name === "cos")
+                value = Math.cos(degreeMode ? x*Math.PI/180 : x);
+            else if (name === "tan")
+                value = Math.tan(degreeMode ? x*Math.PI/180 : x);
+            else if (name === "log") value = Math.log10(x);
+            else if (name === "ln") value = Math.log(x);
+            else if (name === "sqrt") value = Math.sqrt(x);
+            else value = Math.abs(x);
+        } else {
+            throw Error("Invalid input");
+        }
+
+        while (peek() === "!") {
+            take();
+            if (value < 0 || !Number.isInteger(value) || value > 170)
+                throw Error("Invalid factorial");
+            let f = 1;
+            for (let i = 2; i <= value; i++) f *= i;
+            value = f;
+        }
+
+        return value;
+    }
+
+    function unary(op) {
+        const x = power();
+        return op === "-" ? -x : x;
+    }
+
+    function power() {
+        let x = primary();
+        if (peek() === "^") {
+            take();
+            x = Math.pow(x, unary("+"));
+        }
+        return x;
+    }
+
+    function multiply() {
+        let x = power();
+        while (["*","/","%"].includes(peek())) {
+            let op = take();
+            let y = power();
+            if (op === "*") x *= y;
+            if (op === "/") x /= y;
+            if (op === "%") x %= y;
+        }
+        return x;
+    }
+
+    function addSub() {
+        let x = multiply();
+        while (peek() === "+" || peek() === "-") {
+            let op = take();
+            let y = multiply();
+            x = op === "+" ? x + y : x - y;
+        }
+        return x;
+    }
+
+    const result = addSub();
+
+    if (pos !== tokens.length) throw Error("Invalid expression");
+    if (!Number.isFinite(result)) throw Error("Math error");
+
+    return result;
+}
+
+function calculate() {
+    if (!expression) return;
+
+    try {
+        const original = expression;
+        const result = evaluate(original);
+        lastAnswer = result;
+
+        const formatted = Number(result.toPrecision(12)).toString();
+
+        expressionBox.textContent = original + " =";
+        expression = formatted;
+        display.textContent = formatted;
+
+        const history = document.getElementById("historyList");
+
+        if (history.textContent === "No calculations yet")
+            history.innerHTML = "";
+
+        const item = document.createElement("div");
+        item.className = "history-item";
+        item.textContent = original + " = " + formatted;
+        history.prepend(item);
+
+    } catch (error) {
+        expressionBox.textContent = "Invalid calculation";
+        display.textContent = "Error";
+        expression = "";
+    }
+}
+
+// Keyboard support
+document.addEventListener("keydown", function(event) {
+    const key = event.key;
+
+    if (/^[0-9.]$/.test(key)) add(key);
+    else if (["+", "-", "*", "/", "%", "^", "(", ")", "!"].includes(key))
+        add(key);
+    else if (key === "Enter" || key === "=") {
+        event.preventDefault();
+        calculate();
+    }
+    else if (key === "Backspace") deleteLast();
+    else if (key === "Escape") clearAll();
+});
+
+
+let memory = 0;
+
+function memoryClear() {
+    memory = 0;
+}
+
+function memoryRecall() {
+    expression += String(memory);
+    update();
+}
+
+function memoryAdd() {
+    try {
+        memory += evaluate(expression);
+    } catch {
+        expressionBox.textContent = "Enter a valid calculation";
+    }
+}
+
+function memorySubtract() {
+    try {
+        memory -= evaluate(expression);
+    } catch {
+        expressionBox.textContent = "Enter a valid calculation";
+    }
+}
+
+async function copyResult() {
+    try {
+        await navigator.clipboard.writeText(display.textContent);
+        expressionBox.textContent = "Result copied!";
+    } catch {
+        expressionBox.textContent = "Copy unavailable";
+    }
+}
+
+function clearHistory() {
+    document.getElementById("historyList").textContent =
+        "No calculations yet";
+}
+
+function toggleTheme() {
+    document.body.classList.toggle("light");
+}
+
+
+</script>
+
+</body>
+</html>
